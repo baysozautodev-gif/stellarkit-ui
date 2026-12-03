@@ -34,3 +34,34 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Architecture
+
+![StellarKit UI Architecture](./docs/architecture.svg)
+
+```mermaid
+flowchart LR
+  subgraph Monorepo["StellarKit UI Monorepo"]
+    Demo["packages/demo<br/>(Next.js Showcase App)"]
+    subgraph UI["packages/ui (@stellarkit/ui)"]
+      Provider["StellarKitProvider<br/>(Network & Session State)"]
+      Components["UI Components<br/>(WalletButton, AccountBalance, PaymentForm)"]
+      Hooks["Hooks<br/>(useWallet, useAccount, useOperations)"]
+      Adapters["Wallet Adapters & Stellar SDK"]
+      Provider --> Components
+      Components --> Hooks
+      Hooks --> Adapters
+    end
+    Demo --> Provider
+  end
+
+  subgraph Stellar["Stellar Network"]
+    Wallets["Browser Wallets<br/>(Freighter, Albedo, xBull)"]
+    Horizon["Horizon API<br/>(Accounts, Balances, History)"]
+    Soroban["Soroban RPC<br/>(Smart Contract Execution)"]
+  end
+
+  Adapters <-->|Sign XDR| Wallets
+  Adapters <-->|REST Queries| Horizon
+  Adapters <-->|Contract Calls| Soroban
+```
